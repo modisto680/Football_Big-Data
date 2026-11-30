@@ -1,0 +1,11 @@
+pymongo>=4.6
+neo4j>=5.20
+pyreadr>=0.5
+requests>=2.31
+pandas>=2.2
+numpy>=1.26
+pyarrow>=14
+pyspark>=3.5
+scikit-learn>=1.4
+matplotlib>=3.8
+plotly>=5.20
