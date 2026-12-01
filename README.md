@@ -23,7 +23,7 @@ sur 8 saisons (2017-18 à 2024-25), on cherche à répondre à trois questions :
 |---|---|
 | **Source** | Statistiques joueurs [FBref](https://fbref.com) « Big 5 », publiées en open data par le projet [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) (releases GitHub, aucune clé API) |
 | **Tables utilisées** | `standard`, `shooting`, `passing`, `defense`, `possession` |
-| **Périmètre** | 5 championnats × 8 saisons (2017-18 → 2024-25) |
+| **Périmètre** | 5 championnats × 8 saisons complètes (2017-18 → 2024-25) ; la source, archivée à l'été 2025, ne contient pas les saisons 2025-26 (sauf ses premières journées) et 2026-27 |
 | **Volume brut** | ~110 000 documents (≈ 22 400 lignes joueur × club × saison par table, 26 à 38 colonnes) |
 | **Volume traité** | 22 415 lignes joueur-club-saison, 7 199 joueurs, 150 clubs, 136 nationalités |
 
@@ -66,7 +66,7 @@ Contenu du **graphe Neo4j** après chargement :
 | `clubs_season` | Club × saison | Notebook 2 |
 | `league_season` | Championnat × saison (calculé avec **Spark SQL**) | Notebook 2 |
 | `ml_clusters` | Centroïdes et noms des profils K-means | Notebook 4 |
-| `predictions_2026` | Prévisions G+A/90 pour 2025-26 | Notebook 4 |
+| `predictions_2026` | Prévision « d'avant-saison » G+A/90 pour 2025-26 (simulation, voir section 7) | Notebook 4 |
 | `ml_results`, `etl_runs` | Métriques des modèles, journal d'exécution | Notebooks 1, 2, 4 |
 
 ### Neo4j Aura
@@ -123,6 +123,8 @@ Graphique interactif plotly (buts vs xG) : [`docs/figures/04_buts_vs_xg.html`](d
 
 Les deux modèles réduisent l'erreur d'environ 17 % par rapport à la référence. Les variables les plus utiles sont le **xG/90** et les **tirs cadrés/90** : la qualité des occasions prédit mieux l'avenir que les buts eux-mêmes.
 
+**Prévision 2025-26 : une simulation.** Le jeu de données open data a été archivé à l'été 2025 : il s'arrête à la saison 2024-25 (la saison 2025-26 n'y contient que ses 3 à 5 premières journées). Le notebook 4 se place donc comme en août 2025 et produit une prévision « d'avant-saison » 2025-26. C'est un **backtest** : la qualité du modèle se mesure sur les saisons de test ci-dessus, dont le résultat est connu. Comparer ces prévisions au réel demanderait les statistiques complètes de 2025-26, absentes de la source.
+
 | | |
 |---|---|
 | ![](docs/figures/15_regression_reel_vs_predit.png) | ![](docs/figures/16_importance_variables.png) |
@@ -156,6 +158,7 @@ Aucun identifiant n'est écrit dans le code : tout passe par les Secrets Colab.
 ## 10. Limites et pistes
 
 - Pas de données de blessures, de valeur marchande ni de qualité d'effectif : une partie de la variance de la performance reste inexpliquée.
+- Les données s'arrêtent en 2024-25 : brancher une source à jour (API football-data.org, par exemple) permettrait de confronter les prévisions 2025-26 au réel et de prédire la saison 2026-27 en cours.
 - Le pipeline est en batch ; une *speed layer* pourrait ingérer les matchs en cours via une API temps réel.
 - Les profils K-means dépendent du choix des variables ; une ACP plus poussée ou des modèles de mélange (GMM) pourraient affiner la segmentation.
 
