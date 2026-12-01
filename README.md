@@ -106,7 +106,11 @@ Résultat dans Colab à la fin du notebook 02 : le graphe chargé dans Neo4j Aur
 | ![](docs/figures/03_top_buteurs_2025.png) | ![](docs/figures/07_flux_championnats.png) |
 | ![](docs/figures/08_clubs_exportateurs.png) | ![](docs/figures/06_correlations.png) |
 
-Graphique interactif plotly (buts vs xG) : [`docs/figures/04_buts_vs_xg.html`](docs/figures/04_buts_vs_xg.html).
+**Buts marqués vs buts attendus (xG), 2024-25** : au-dessus de la diagonale, le joueur marque plus que ce que ses occasions laissent prévoir.
+
+![Buts vs xG](docs/figures/04_buts_vs_xg.png)
+
+Version **interactive** (survol des points pour voir le nom du joueur, zoom, filtre par championnat) : [ouvrir dans le navigateur](https://raw.githack.com/modisto680/Football_Big-Data/main/docs/figures/04_buts_vs_xg.html) (fichier de 4,7 Mo, quelques secondes de chargement).
 
 ## 7. Machine learning (notebook 4)
 
