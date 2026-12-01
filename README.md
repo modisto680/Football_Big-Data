@@ -1,8 +1,10 @@
 # ⚽ Analyse et prédiction de la performance des joueurs des 5 grands championnats européens
 
 Projet Big Data dans le cloud (M2 Data & IA). Pipeline complet en **Python sur Google Colab** :
-extraction d'open data → stockage dans **MongoDB Atlas** et **Neo4j Aura** → nettoyage (pandas, PySpark) →
-visualisation → machine learning (clustering + régression).
+extraction d'open data (scraping FBref + API Understat) → stockage dans **MongoDB Atlas** et **Neo4j Aura** →
+nettoyage (pandas, PySpark) → visualisation → machine learning (clustering + régression).
+
+Période couverte : **2017-18 → 2026-27** (saison en cours, mise à jour à chaque exécution).
 
 ![Schéma du workflow](docs/workflow.png)
 
@@ -10,31 +12,39 @@ visualisation → machine learning (clustering + régression).
 
 ## 1. Problématique
 
-À partir des statistiques individuelles de tous les joueurs de **Premier League, La Liga, Serie A, Bundesliga et Ligue 1**
-sur 8 saisons (2017-18 à 2024-25), on cherche à répondre à trois questions :
+À partir des statistiques individuelles de tous les joueurs de **Premier League, La Liga, Serie A, Bundesliga et Ligue 1**,
+on cherche à répondre à trois questions :
 
-1. **Décrire** : comment évoluent les championnats (buts par match, part de joueurs étrangers, flux de joueurs entre ligues) ?
-2. **Segmenter** : quels grands **profils de jeu** existent, et quels joueurs sont statistiquement hors norme ? → *K-means, DBSCAN*
-3. **Prédire** : peut-on prédire les **buts + passes décisives par 90 minutes** d'un joueur la saison suivante ? → *Régression linéaire, forêt aléatoire*
+1. **Décrire** : comment évoluent les championnats (buts par match, part de joueurs étrangers, flux de joueurs entre ligues), et où en est la saison en cours ?
+2. **Segmenter** : quels grands **profils de jeu** existent en 2025-26, et quels joueurs sont statistiquement hors norme ? → *K-means, DBSCAN*
+3. **Prédire** : quelles seront les **buts + passes décisives par 90 minutes** de chaque joueur en **2026-27** ? → *Régression linéaire, forêt aléatoire*
 
 ## 2. Données
 
-| | |
-|---|---|
-| **Source** | Statistiques joueurs [FBref](https://fbref.com) « Big 5 », publiées en open data par le projet [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) (releases GitHub, aucune clé API) |
-| **Tables utilisées** | `standard`, `shooting`, `passing`, `defense`, `possession` |
-| **Périmètre** | 5 championnats × 8 saisons complètes (2017-18 → 2024-25) ; la source, archivée à l'été 2025, ne contient pas les saisons 2025-26 (sauf ses premières journées) et 2026-27 |
-| **Volume brut** | ~110 000 documents (≈ 22 400 lignes joueur × club × saison par table, 26 à 38 colonnes) |
-| **Volume traité** | 22 415 lignes joueur-club-saison, 7 199 joueurs, 150 clubs, 136 nationalités |
+| Source | Accès | Contenu | Période |
+|---|---|---|---|
+| **[FBref](https://fbref.com)** (principale) | Scraping des pages HTML « Big 5 » (`curl_cffi`, `cloudscraper`, BeautifulSoup), 1 requête toutes les 6 à 9 s | Par joueur × club × saison : matchs, titularisations, minutes, buts, passes décisives, penaltys, tirs, tirs cadrés, cartons, fautes, centres, interceptions, tacles gagnés, temps de jeu ; nationalité, poste, âge | 2017-18 → 2026-27 |
+| **[Understat](https://understat.com)** (complément) | API JSON publique `getLeagueData`, sans clé | Par joueur × saison : **xG, npxG, xA, passes clés, xGChain, xGBuildup** ; tous les matchs avec score et xG | 2017-18 → 2026-27 |
+
+**Pourquoi deux sources ?** Le 20 janvier 2026, le fournisseur de données de FBref a résilié son contrat : FBref ne publie plus
+les statistiques avancées (xG, passes progressives, actions défensives, possession). Il garde les statistiques de base, qui restent
+la source principale du projet. Understat fournit les xG.
+
+**Rapprochement des deux sources :** sans identifiant commun, les joueurs sont appariés par **nom normalisé + saison**, en écartant
+les homonymes et en vérifiant que minutes et buts concordent, puis par nom de famille pour les cas restants. Le taux d'appariement
+est affiché dans le notebook 2 (environ 95 % des joueurs lors de nos tests).
 
 ## 3. Architecture et outils
 
 | Étape | Notebook Colab | Outils | Lit | Écrit |
 |---|---|---|---|---|
-| 1 · Extraction (batch) | [`01_extraction.ipynb`](notebooks/01_extraction.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/modisto680/Football_Big-Data/blob/main/notebooks/01_extraction.ipynb) | requests, pyreadr, pandas, pymongo | Open data (HTTP) | MongoDB `raw_*` |
+| 1 · Extraction (batch) | [`01_extraction.ipynb`](notebooks/01_extraction.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/modisto680/Football_Big-Data/blob/main/notebooks/01_extraction.ipynb) | curl_cffi, cloudscraper, BeautifulSoup, requests, pandas, pymongo | FBref (HTML), Understat (JSON) | MongoDB `raw_*` |
 | 2 · Traitement | [`02_traitement.ipynb`](notebooks/02_traitement.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/modisto680/Football_Big-Data/blob/main/notebooks/02_traitement.ipynb) | pandas, **PySpark**, pymongo, neo4j | MongoDB `raw_*` | MongoDB (données propres) + **graphe Neo4j** |
 | 3 · Visualisation | [`03_visualisation.ipynb`](notebooks/03_visualisation.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/modisto680/Football_Big-Data/blob/main/notebooks/03_visualisation.ipynb) | matplotlib, plotly, agrégations MongoDB, Cypher | MongoDB + Neo4j | `figures/` |
 | 4 · Machine learning | [`04_machine_learning.ipynb`](notebooks/04_machine_learning.ipynb) [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/modisto680/Football_Big-Data/blob/main/notebooks/04_machine_learning.ipynb) | scikit-learn | MongoDB | MongoDB + Neo4j (profils, prévisions) |
+
+Le pipeline fonctionne en **batch** : relancer les notebooks récupère les dernières journées de la saison en cours et met à jour
+les analyses, les profils et le suivi des prévisions.
 
 ### Infrastructure cloud et nombre de nœuds
 
@@ -44,15 +54,15 @@ sur 8 saisons (2017-18 à 2024-25), on cherche à répondre à trois questions :
 | **Neo4j Aura** | AuraDB Free | **1 serveur** |
 | **Google Colab** | Gratuit | 1 machine virtuelle (Spark en mode `local[*]`) |
 
-Contenu du **graphe Neo4j** après chargement :
+Contenu du **graphe Neo4j** (ordre de grandeur ; le détail exact est affiché à la fin du notebook 2) :
 
 | Nœuds | Nombre | Relations | Nombre |
 |---|---:|---|---:|
-| `Player` | 7 199 | `PLAYED_FOR` (avec saison, minutes, buts, passes, xG) | 22 415 |
-| `Club` | 150 | `HAS_NATIONALITY` | 7 199 |
-| `Country` | 136 | `PLAYS_IN` (avec saison) | 780 |
+| `Player` | ≈ 7 200 | `PLAYED_FOR` (saison, matchs, minutes, buts, passes) | ≈ 28 000 |
+| `Club` | ≈ 150 | `HAS_NATIONALITY` | ≈ 7 200 |
+| `Country` | ≈ 135 | `PLAYS_IN` (saison) | ≈ 1 000 |
 | `League` | 5 | | |
-| **Total** | **7 490 nœuds** | **Total** | **30 394 relations** |
+| **Total** | **≈ 7 500 nœuds** | **Total** | **≈ 36 000 relations** |
 
 ## 4. Modèle de données
 
@@ -60,20 +70,22 @@ Contenu du **graphe Neo4j** après chargement :
 
 | Collection | Grain | Créée par |
 |---|---|---|
-| `raw_standard`, `raw_shooting`, `raw_passing`, `raw_defense`, `raw_possession` | Données brutes, 1 document = 1 ligne source + métadonnées (`_source`, `_extracted_at`) | Notebook 1 |
-| `players_season` | Joueur × club × saison, nettoyé et enrichi (stats par 90 min, ratios) | Notebook 2 |
+| `raw_fbref_standard`, `raw_fbref_shooting`, `raw_fbref_playing_time`, `raw_fbref_misc` | Données brutes FBref (valeurs texte d'origine) + métadonnées (`_source`, `_extracted_at`) | Notebook 1 |
+| `raw_understat_players`, `raw_understat_matches` | Données brutes Understat (joueurs, matchs) | Notebook 1 |
+| `players_club_season` | Joueur × club × saison (FBref nettoyé) | Notebook 2 |
+| `players_season` | Joueur × saison : FBref + xG Understat + statistiques par 90 min | Notebook 2 |
 | `players` | 1 document par joueur avec ses saisons **imbriquées** (modèle document) | Notebook 2 |
-| `clubs_season` | Club × saison | Notebook 2 |
+| `clubs_season` | Club × saison : points, rang, buts et xG pour/contre (depuis les matchs) | Notebook 2 |
 | `league_season` | Championnat × saison (calculé avec **Spark SQL**) | Notebook 2 |
 | `ml_clusters` | Centroïdes et noms des profils K-means | Notebook 4 |
-| `predictions_2026` | Prévision « d'avant-saison » G+A/90 pour 2025-26 (simulation, voir section 7) | Notebook 4 |
+| `predictions_2026_27` | Prévisions G+A/90 pour la saison 2026-27 | Notebook 4 |
 | `ml_results`, `etl_runs` | Métriques des modèles, journal d'exécution | Notebooks 1, 2, 4 |
 
 ### Neo4j Aura
 
 ```
-(:Player {id, name, born, position, profile, atypical, predicted_ga_p90_2026})
-    -[:PLAYED_FOR {season, matches, minutes, goals, assists, xg}]->(:Club {name})
+(:Player {id, name, born, position, profile, atypical, predicted_ga_p90_2026_27})
+    -[:PLAYED_FOR {season, status, matches, minutes, goals, assists}]->(:Club {name})
 (:Club)-[:PLAYS_IN {season}]->(:League {name, country})
 (:Player)-[:HAS_NATIONALITY]->(:Country {code})
 ```
@@ -82,58 +94,45 @@ Le graphe sert aux requêtes de **parcours** : flux de joueurs entre championnat
 
 ## 5. Traitements (notebook 2)
 
-- Fusion des 5 tables sur la clé *saison + identifiant FBref + club* ; suppression des doublons.
-- Identifiant joueur stable extrait de l'URL FBref ; âge au format `24-260` converti en années ; poste principal (`FW,MF` → Attaquant).
-- Valeurs manquantes : compteurs manquants à 0 pour les tables complètes ; défense et possession (absentes pour ~3 % des lignes) laissées à `null`.
-- Indicateurs **par 90 minutes**, réussite des passes et des dribbles, buts − xG, indicateur de joueur régulier (≥ 900 min).
-- Agrégats championnat × saison en **PySpark** (Spark SQL).
+- Fusion des 4 tables FBref sur *saison + identifiant FBref + club* ; colonnes lues par leur attribut HTML `data-stat`.
+- Typage (séparateurs de milliers), identifiant joueur stable, âge `24-260` → 24 ans, poste principal (`FW,MF` → Attaquant), nationalité.
+- Agrégation par joueur et par saison (joueurs transférés en cours de saison).
+- Rapprochement FBref ↔ Understat pour ajouter les xG.
+- Indicateurs **par 90 minutes**, précision des tirs, xG par tir, buts − xG, indicateur de joueur régulier (≥ 900 min).
+- Classement et xG des clubs à partir des matchs ; agrégats championnat × saison en **PySpark** (Spark SQL).
 
 ## 6. Visualisations (notebook 3)
 
-| | |
-|---|---|
-| ![](docs/figures/01_buts_par_match.png) | ![](docs/figures/02_part_etrangers.png) |
-| ![](docs/figures/03_top_buteurs_2025.png) | ![](docs/figures/07_flux_championnats.png) |
-| ![](docs/figures/08_clubs_exportateurs.png) | ![](docs/figures/06_correlations.png) |
-
-Graphique interactif plotly (buts vs xG) : [`docs/figures/04_buts_vs_xg.html`](docs/figures/04_buts_vs_xg.html).
+Graphiques produits (dossier `docs/figures/`) : buts par match par championnat, part de joueurs étrangers, meilleurs buteurs 2025-26
+et **saison en cours 2026-27** (buts vs xG), efficacité devant le but (plotly interactif), points vs différence de xG des clubs,
+âge par poste, corrélations entre indicateurs, et, depuis Neo4j : flux de joueurs entre championnats, clubs exportateurs,
+nationalités, coéquipiers d'un joueur.
 
 ## 7. Machine learning (notebook 4)
 
 ### Clustering : profils de joueurs (K-means + DBSCAN)
 
-- 1 349 joueurs de champ ayant joué ≥ 900 min en 2024-25, 18 indicateurs par 90 min standardisés.
-- **K-means** : k choisi par la méthode du coude et le score de silhouette (k = 4). Profils obtenus : *créateurs* (passes clés, xAG), *finisseurs* (xG, buts, tirs), *défenseurs centraux* (dégagements, interceptions), *relanceurs* (réussite et volume de passes).
-- **DBSCAN** sur les 5 premières composantes de l'ACP (eps choisi par la courbe des k-distances) : 23 joueurs **atypiques** (Salah, Mbappé, Yamal, Raphinha, Olise, Dembélé…).
+- Joueurs de champ ayant joué ≥ 900 min en **2025-26**, décrits par 16 indicateurs par 90 min (FBref + Understat) standardisés.
+- **K-means** : k choisi par la méthode du coude et le score de silhouette. On obtient des profils comme les *finisseurs* (xG, buts, tirs),
+  les *créateurs* (passes clés, xA), les *récupérateurs* (tacles, interceptions, fautes) et les *joueurs de construction* (xGBuildup).
+- **DBSCAN** sur les 5 premières composantes de l'ACP (eps choisi par la courbe des k-distances) : il isole les joueurs au profil **atypique**.
 
-| | |
-|---|---|
-| ![](docs/figures/11_profils_kmeans.png) | ![](docs/figures/12_clusters_acp.png) |
+### Régression : prévoir G+A/90 en 2026-27
 
-### Régression : prédire G+A/90 la saison suivante
+- Paires (saison N → N+1) de 2017-18 → 2018-19 à 2024-25 → 2025-26, joueurs de champ ayant joué ≥ 900 min les deux saisons.
+- Découpage **temporel** : apprentissage sur les paires jusqu'à 2022-23 → 2023-24, test sur les deux dernières saisons complètes (2024-25 et 2025-26).
+- Modèles comparés à une référence naïve (« le joueur refera la même saison ») : **régression linéaire** et **forêt aléatoire** (MAE, RMSE, R²).
+- Le modèle final, entraîné sur toutes les paires, prédit la saison **2026-27** à partir de 2025-26.
+- **Suivi en cours de saison** : les prévisions sont comparées aux performances réelles depuis le début de 2026-27 (joueurs ≥ 450 min).
+  Ce point d'étape se met à jour à chaque relance du pipeline.
 
-- 7 016 paires (saison N → N+1) de joueurs de champ ayant joué ≥ 900 min les deux saisons.
-- Découpage **temporel** : apprentissage sur 2017-18 → 2021-22, test sur 2022-23 et 2023-24 (cibles 2023-24 et 2024-25).
-
-| Modèle | MAE | RMSE | R² |
-|---|---:|---:|---:|
-| Référence naïve (même valeur que la saison N) | 0,119 | 0,164 | 0,53 |
-| Régression linéaire | 0,098 | 0,139 | 0,66 |
-| Forêt aléatoire | 0,098 | 0,141 | 0,66 |
-
-Les deux modèles réduisent l'erreur d'environ 17 % par rapport à la référence. Les variables les plus utiles sont le **xG/90** et les **tirs cadrés/90** : la qualité des occasions prédit mieux l'avenir que les buts eux-mêmes.
-
-**Prévision 2025-26 : une simulation.** Le jeu de données open data a été archivé à l'été 2025 : il s'arrête à la saison 2024-25 (la saison 2025-26 n'y contient que ses 3 à 5 premières journées). Le notebook 4 se place donc comme en août 2025 et produit une prévision « d'avant-saison » 2025-26. C'est un **backtest** : la qualité du modèle se mesure sur les saisons de test ci-dessus, dont le résultat est connu. Comparer ces prévisions au réel demanderait les statistiques complètes de 2025-26, absentes de la source.
-
-| | |
-|---|---|
-| ![](docs/figures/15_regression_reel_vs_predit.png) | ![](docs/figures/16_importance_variables.png) |
+Les métriques exactes sont affichées dans le notebook 4 et enregistrées dans la collection `ml_results`.
 
 ## 8. Reproduire le projet
 
 1. **MongoDB Atlas** : créer un cluster **M0** gratuit, un utilisateur de base de données, et autoriser l'accès réseau depuis `0.0.0.0/0` (les IP de Colab changent). Copier la chaîne de connexion `mongodb+srv://...`.
 2. **Neo4j Aura** : créer une instance **AuraDB Free**, télécharger le fichier d'identifiants (URI `neo4j+s://...`, utilisateur, mot de passe).
-3. **Colab** : ouvrir chaque notebook avec son badge « Open in Colab » (tableau de la section 3), puis dans **Secrets** (🔑) ajouter :
+3. **Colab** : ouvrir chaque notebook avec son badge « Open in Colab » (tableau de la section 3), puis dans **Secrets** (🔑) ajouter, avec « Accès au notebook » coché :
 
    | Nom | Valeur |
    |---|---|
@@ -142,9 +141,13 @@ Les deux modèles réduisent l'erreur d'environ 17 % par rapport à la référen
    | `NEO4J_USERNAME` | `neo4j` (ou l'utilisateur fourni) |
    | `NEO4J_PASSWORD` | mot de passe Aura |
 
-4. Exécuter les notebooks **dans l'ordre** 01 → 04 (*Exécution → Tout exécuter*). Durée totale : environ 10 minutes.
+4. Exécuter les notebooks **dans l'ordre** 01 → 04 (*Exécution → Tout exécuter*). Le notebook 01 prend environ 6 minutes (pauses obligatoires entre les requêtes FBref), les autres quelques minutes chacun.
 
 Aucun identifiant n'est écrit dans le code : tout passe par les Secrets Colab.
+
+**Si FBref bloque Colab** (message « FBref refuse les requêtes ») : attendre 10 à 15 minutes et relancer (les pages déjà téléchargées sont en cache), ou
+réinitialiser l'environnement d'exécution pour obtenir une nouvelle adresse IP. En dernier recours, exécuter le notebook 01 sur son ordinateur
+(Jupyter ou VS Code, avec la même URI MongoDB) : les notebooks 02 à 04 restent dans Colab, car ils ne lisent que les bases cloud.
 
 ## 9. Captures d'écran
 
@@ -157,10 +160,10 @@ Aucun identifiant n'est écrit dans le code : tout passe par les Secrets Colab.
 
 ## 10. Limites et pistes
 
+- Les xG viennent d'Understat ; les joueurs non appariés automatiquement (environ 5 %) n'en ont pas.
+- FBref ne publie plus d'actions défensives détaillées depuis janvier 2026 : les profils défensifs reposent sur les tacles gagnés, interceptions et fautes.
 - Pas de données de blessures, de valeur marchande ni de qualité d'effectif : une partie de la variance de la performance reste inexpliquée.
-- Les données s'arrêtent en 2024-25 : brancher une source à jour (API football-data.org, par exemple) permettrait de confronter les prévisions 2025-26 au réel et de prédire la saison 2026-27 en cours.
-- Le pipeline est en batch ; une *speed layer* pourrait ingérer les matchs en cours via une API temps réel.
-- Les profils K-means dépendent du choix des variables ; une ACP plus poussée ou des modèles de mélange (GMM) pourraient affiner la segmentation.
+- Le pipeline est en batch ; une *speed layer* (ingestion des matchs en direct) n'était pas nécessaire pour ce projet.
 
 ## Structure du dépôt
 
@@ -178,4 +181,4 @@ Aucun identifiant n'est écrit dans le code : tout passe par les Secrets Colab.
 └── README.md
 ```
 
-*Source des données : FBref via worldfootballR_data (usage pédagogique).*
+*Sources des données : FBref (Sports Reference) et Understat, usage pédagogique.*
