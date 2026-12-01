@@ -145,9 +145,30 @@ Les métriques exactes sont affichées dans le notebook 4 et enregistrées dans 
 
 Aucun identifiant n'est écrit dans le code : tout passe par les Secrets Colab.
 
-**Si FBref bloque Colab** (message « FBref refuse les requêtes ») : attendre 10 à 15 minutes et relancer (les pages déjà téléchargées sont en cache), ou
-réinitialiser l'environnement d'exécution pour obtenir une nouvelle adresse IP. En dernier recours, exécuter le notebook 01 sur son ordinateur
-(Jupyter ou VS Code, avec la même URI MongoDB) : les notebooks 02 à 04 restent dans Colab, car ils ne lisent que les bases cloud.
+### Plan B : si FBref bloque Colab (erreur HTTP 403)
+
+Les adresses IP de Google Colab sont souvent bloquées par la protection anti-robots de FBref. Dans ce cas, on télécharge les pages FBref
+**une fois depuis son propre ordinateur** avec le script [`scripts/fbref_local.py`](scripts/fbref_local.py), qui les écrit dans MongoDB.
+Le notebook 01 détecte ensuite le blocage et réutilise automatiquement ces données (Understat reste téléchargé depuis Colab).
+
+Sous Windows :
+
+1. Installer Python depuis [python.org/downloads](https://www.python.org/downloads/) en cochant **« Add python.exe to PATH »**.
+2. Télécharger le script : ouvrir [fbref_local.py](https://raw.githubusercontent.com/modisto680/Football_Big-Data/main/scripts/fbref_local.py), puis *clic droit → Enregistrer sous* dans le dossier `Téléchargements`.
+3. Ouvrir **PowerShell** et lancer :
+
+   ```powershell
+   cd $HOME\Downloads
+   py -m pip install pymongo curl_cffi beautifulsoup4 lxml pandas playwright
+   py -m playwright install chromium
+   py fbref_local.py
+   ```
+
+4. Coller l'URI MongoDB (la même que le secret `MONGO_URI`) quand le script la demande. Le script prend environ 6 minutes ; si FBref affiche
+   une vérification anti-robots, une fenêtre Chrome s'ouvre et se ferme toute seule.
+5. Relancer le notebook 01 dans Colab, puis les notebooks 02 à 04.
+
+Pour mettre à jour la saison en cours plus tard, relancer `py fbref_local.py` (supprimer d'abord le dossier `fbref_cache` créé à côté du script), puis les notebooks.
 
 ## 9. Captures d'écran
 
@@ -173,6 +194,8 @@ réinitialiser l'environnement d'exécution pour obtenir une nouvelle adresse IP
 │   ├── 02_traitement.ipynb
 │   ├── 03_visualisation.ipynb
 │   └── 04_machine_learning.ipynb
+├── scripts/
+│   └── fbref_local.py        # plan B : extraction FBref depuis son ordinateur
 ├── docs/
 │   ├── workflow.png          # schéma du workflow
 │   ├── figures/              # graphiques produits par les notebooks 3 et 4

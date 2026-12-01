@@ -226,3 +226,5 @@ __pycache__/
 data_raw/
 *.parquet
 .env
+
+scripts/fbref_cache/
