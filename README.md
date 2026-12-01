@@ -160,7 +160,15 @@ Captures prises lors de l'exécution des notebooks dans Google Colab.
 
 ![Collections MongoDB](docs/captures/01_collections_mongodb.png)
 
-### Neo4j Aura : graphe chargé
+**Interface MongoDB Atlas (Data Explorer) : base `Football` et ses collections**
+
+![Collections dans Atlas](docs/captures/01_atlas_collections.png)
+
+**Interface MongoDB Atlas (Monitoring) : les 3 nœuds du cluster**
+
+![Nœuds Atlas](docs/captures/01_atlas_noeuds_monitoring.png)
+
+### Notebook 02 : Neo4j Aura, graphe chargé
 
 **Connexion à Neo4j Aura**
 
@@ -169,6 +177,18 @@ Captures prises lors de l'exécution des notebooks dans Google Colab.
 **Nœuds et relations du graphe (7 490 nœuds, 30 394 relations)**
 
 ![Nœuds et relations Neo4j](docs/captures/02_neo4j_noeuds_relations.png)
+
+**Interface Neo4j Aura : graphe joueurs → club → ligue**
+
+![Graphe Neo4j](docs/captures/02_neo4j_graphe.png)
+
+**Interface Neo4j Aura : clubs reliés à leur ligue (PLAYS_IN)**
+
+![Clubs et ligues Neo4j](docs/captures/02_neo4j_clubs_ligues.png)
+
+**Interface Neo4j Aura : nombre total de nœuds (7 490)**
+
+![Nombre de nœuds Neo4j](docs/captures/02_neo4j_nb_noeuds.png)
 
 ### Notebook 03 : visualisation
 
