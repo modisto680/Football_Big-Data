@@ -110,7 +110,7 @@ Résultat dans Colab à la fin du notebook 02 : le graphe chargé dans Neo4j Aur
 
 ![Buts vs xG](docs/figures/04_buts_vs_xg.png)
 
-Version **interactive** (survol des points pour voir le nom du joueur, zoom, filtre par championnat) : [ouvrir dans le navigateur](https://raw.githack.com/modisto680/Football_Big-Data/main/docs/figures/04_buts_vs_xg.html) (fichier de 4,7 Mo, quelques secondes de chargement).
+Version **interactive** (survol des points pour voir le nom du joueur, zoom, filtre par championnat) : [ouvrir dans le navigateur](https://modisto680.github.io/Football_Big-Data/docs/figures/04_buts_vs_xg.html) (fichier de 4,7 Mo, quelques secondes de chargement).
 
 ## 7. Machine learning (notebook 4)
 
