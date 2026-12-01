@@ -172,13 +172,13 @@ Captures prises dans les interfaces web des deux bases cloud.
 
 ### Neo4j Aura
 
-**Graphe joueurs → club → ligue**
+**Schéma du graphe (`CALL db.schema.visualization()`)**
 
-![Graphe Neo4j](docs/captures/02_neo4j_graphe.png)
+![Schéma Neo4j](docs/captures/02_neo4j_schema.png)
 
-**Clubs reliés à leur ligue (PLAYS_IN)**
+**Extrait du graphe sur 4 niveaux : pays ← joueur → club → ligue**
 
-![Clubs et ligues Neo4j](docs/captures/02_neo4j_clubs_ligues.png)
+![Graphe Neo4j 4 niveaux](docs/captures/02_neo4j_graphe_4_niveaux.png)
 
 **Nombre total de nœuds (7 490)**
 
