@@ -44,6 +44,12 @@ sur 8 saisons (2017-18 à 2024-25), on cherche à répondre à trois questions :
 | **Neo4j Aura** | AuraDB Free | **1 serveur** |
 | **Google Colab** | Gratuit | 1 machine virtuelle (Spark en mode `local[*]`) |
 
+Résultat dans Colab à la fin du notebook 01 : le replica set Atlas et ses 3 nœuds, puis les collections chargées.
+
+| | |
+|---|---|
+| ![Replica set Atlas (3 nœuds)](docs/captures/01_atlas_replica.png) | ![Collections MongoDB](docs/captures/01_collections_mongodb.png) |
+
 Contenu du **graphe Neo4j** après chargement :
 
 | Nœuds | Nombre | Relations | Nombre |
@@ -87,6 +93,10 @@ Le graphe sert aux requêtes de **parcours** : flux de joueurs entre championnat
 - Valeurs manquantes : compteurs manquants à 0 pour les tables complètes ; défense et possession (absentes pour ~3 % des lignes) laissées à `null`.
 - Indicateurs **par 90 minutes**, réussite des passes et des dribbles, buts − xG, indicateur de joueur régulier (≥ 900 min).
 - Agrégats championnat × saison en **PySpark** (Spark SQL).
+
+Résultat dans Colab à la fin du notebook 02 : le graphe chargé dans Neo4j Aura (7 490 nœuds, 30 394 relations).
+
+![Nœuds et relations Neo4j](docs/captures/02_neo4j_noeuds_relations.png)
 
 ## 6. Visualisations (notebook 3)
 
@@ -148,67 +158,31 @@ Aucun identifiant n'est écrit dans le code : tout passe par les Secrets Colab.
 
 ## 9. Captures d'écran
 
-Captures prises lors de l'exécution des notebooks dans Google Colab.
+Captures prises dans les interfaces web des deux bases cloud.
 
-### Notebook 01 : extraction et chargement
+### MongoDB Atlas
 
-**Cluster MongoDB Atlas : replica set de 3 nœuds**
-
-![Replica set Atlas (3 nœuds)](docs/captures/01_atlas_replica.png)
-
-**Collections MongoDB après chargement (13 collections)**
-
-![Collections MongoDB](docs/captures/01_collections_mongodb.png)
-
-**Interface MongoDB Atlas (Data Explorer) : base `Football` et ses collections**
+**Data Explorer : base `Football` et ses collections**
 
 ![Collections dans Atlas](docs/captures/01_atlas_collections.png)
 
-**Interface MongoDB Atlas (Monitoring) : les 3 nœuds du cluster**
+**Monitoring : les 3 nœuds du cluster**
 
 ![Nœuds Atlas](docs/captures/01_atlas_noeuds_monitoring.png)
 
-### Notebook 02 : Neo4j Aura, graphe chargé
+### Neo4j Aura
 
-**Connexion à Neo4j Aura**
-
-![Connexion Neo4j](docs/captures/02_neo4j_connexion.png)
-
-**Nœuds et relations du graphe (7 490 nœuds, 30 394 relations)**
-
-![Nœuds et relations Neo4j](docs/captures/02_neo4j_noeuds_relations.png)
-
-**Interface Neo4j Aura : graphe joueurs → club → ligue**
+**Graphe joueurs → club → ligue**
 
 ![Graphe Neo4j](docs/captures/02_neo4j_graphe.png)
 
-**Interface Neo4j Aura : clubs reliés à leur ligue (PLAYS_IN)**
+**Clubs reliés à leur ligue (PLAYS_IN)**
 
 ![Clubs et ligues Neo4j](docs/captures/02_neo4j_clubs_ligues.png)
 
-**Interface Neo4j Aura : nombre total de nœuds (7 490)**
+**Nombre total de nœuds (7 490)**
 
 ![Nombre de nœuds Neo4j](docs/captures/02_neo4j_nb_noeuds.png)
-
-### Notebook 03 : visualisation
-
-**Top 15 buteurs 2024-25 (buts et xG)**
-
-![Top buteurs 2024-25](docs/captures/03_top_buteurs.png)
-
-**Buts par match, par championnat et par saison**
-
-![Buts par match](docs/captures/03_buts_par_match.png)
-
-### Notebook 04 : machine learning
-
-**Profil moyen des 4 clusters K-means**
-
-![Profils K-means](docs/captures/04_profils_kmeans.png)
-
-**Régression : prédit vs réel (R² = 0,66)**
-
-![Régression R²](docs/captures/04_regression_r2.png)
 
 ## 10. Limites et pistes
 
