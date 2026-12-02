@@ -195,6 +195,10 @@ Captures prises dans les interfaces web des deux bases cloud.
 - Le pipeline est en batch ; une *speed layer* pourrait ingérer les matchs en cours via une API temps réel.
 - Les profils K-means dépendent du choix des variables ; une ACP plus poussée ou des modèles de mélange (GMM) pourraient affiner la segmentation.
 
+## Présentation
+
+Le support de présentation du projet : [`docs/presentation/Football_Big_Data_presentation.pptx`](docs/presentation/Football_Big_Data_presentation.pptx).
+
 ## Structure du dépôt
 
 ```
@@ -206,7 +210,8 @@ Captures prises dans les interfaces web des deux bases cloud.
 ├── docs/
 │   ├── workflow.png          # schéma du workflow
 │   ├── figures/              # graphiques produits par les notebooks 3 et 4
-│   └── captures/             # captures d'écran Atlas, Aura, Colab
+│   ├── captures/             # captures d'écran Atlas, Aura, Colab
+│   └── presentation/         # support de présentation (PowerPoint)
 ├── requirements.txt
 └── README.md
 ```
